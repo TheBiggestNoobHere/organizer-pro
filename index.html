@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Organizer PRO — Finanse & Delegacje</title>
+  <link rel="stylesheet" href="bootstrap.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="alert-stack-container" class="alert-stack-container"></div>
+
+  <div id="user-dropdown" class="user-dropdown">
+    <div class="px-2 py-1 border-bottom" style="border-color: var(--glass-border) !important;">
+      <div id="dd-user-name" class="fw-bold">Jan Kowalski</div>
+      <small id="dd-user-email" style="color: var(--text-muted);">jan.kowalski@firma.pl</small>
+    </div>
+    <div class="dd-item" onclick="switchView('profil', null)"><i class="bi bi-terminal"></i> Ustawienia profilu</div>
+    <div class="dd-item" onclick="switchView('ustawienia', null)"><i class="bi bi-gear"></i> Ustawienia strony</div>
+    <div class="dd-item dd-logout" onclick="createToast('Wylogowano', 'Sesja lokalna została zablokowana.', 'info')"><i class="bi bi-box-arrow-right"></i> Wyloguj</div>
+  </div>
+
+  <div id="drawer-backdrop" class="drawer-backdrop" onclick="closeAllMenus()"></div>
+  <aside id="appearance-drawer" class="right-drawer">
+    <div class="d-flex justify-content-between align-items-center">
+      <h6 class="fw-bold mb-0">Wygląd strony</h6>
+      <button class="circle-btn" onclick="closeAllMenus()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div>
+      <div class="drawer-label">Tryb strony</div>
+      <div class="tile-grid-3">
+        <div id="mode-light" class="square-tile" onclick="setThemeMode('light')"><i class="bi bi-sun fs-5"></i>Jasny</div>
+        <div id="mode-dark" class="square-tile" onclick="setThemeMode('dark')"><i class="bi bi-moon-stars fs-5"></i>Ciemny</div>
+        <div id="mode-system" class="square-tile" onclick="setThemeMode('system')"><i class="bi bi-laptop fs-5"></i>System</div>
+      </div>
+    </div>
+    <div>
+      <div class="drawer-label">Kolor podświetlenia</div>
+      <div class="tile-grid-3">
+        <div class="square-tile color-tile" data-accent="#6366f1" onclick="setAccent('#6366f1','rgba(99,102,241,0.18)',this)"><span class="color-dot" style="background:#6366f1;"></span>Indygo</div>
+        <div class="square-tile color-tile" data-accent="#10b981" onclick="setAccent('#10b981','rgba(16,185,129,0.18)',this)"><span class="color-dot" style="background:#10b981;"></span>Szmaragd</div>
+        <div class="square-tile color-tile" data-accent="#38bdf8" onclick="setAccent('#38bdf8','rgba(56,189,248,0.18)',this)"><span class="color-dot" style="background:#38bdf8;"></span>Błękit</div>
+        <div class="square-tile color-tile" data-accent="#f59e0b" onclick="setAccent('#f59e0b','rgba(245,158,11,0.18)',this)"><span class="color-dot" style="background:#f59e0b;"></span>Bursztyn</div>
+        <div class="square-tile color-tile" data-accent="#f43f5e" onclick="setAccent('#f43f5e','rgba(244,63,94,0.18)',this)"><span class="color-dot" style="background:#f43f5e;"></span>Róż</div>
+        <div class="square-tile color-tile" data-accent="#a855f7" onclick="setAccent('#a855f7','rgba(168,85,247,0.18)',this)"><span class="color-dot" style="background:#a855f7;"></span>Fiolet</div>
+      </div>
+    </div>
+    <div>
+      <div class="drawer-label">Styl etykiet statusu</div>
+      <div class="tile-grid-2">
+        <div id="badge-style-soft-mono" class="square-tile badge-style-tile" onclick="setBadgeStyle('soft-mono',this)"><span class="badge" style="background:#10b981;color:#fff;pointer-events:none;">Soft</span>Kontrast</div>
+        <div id="badge-style-soft-color" class="square-tile badge-style-tile active" onclick="setBadgeStyle('soft-color',this)"><span class="badge" style="background:rgba(16,185,129,0.22);color:#34d399;border:1px solid rgba(16,185,129,0.45);pointer-events:none;">Soft</span>Kolor</div>
+        <div id="badge-style-glass-mono" class="square-tile badge-style-tile" onclick="setBadgeStyle('glass-mono',this)"><span class="badge" style="background:rgba(16,185,129,0.08);color:#f8fafc;border:1px solid rgba(16,185,129,0.55);pointer-events:none;">Glass</span>Kontrast</div>
+        <div id="badge-style-glass-color" class="square-tile badge-style-tile" onclick="setBadgeStyle('glass-color',this)"><span class="badge" style="background:rgba(16,185,129,0.08);color:#34d399;border:1px solid rgba(16,185,129,0.55);pointer-events:none;">Glass</span>Kolor</div>
+      </div>
+    </div>
+    <div>
+      <div class="drawer-label">Język interfejsu</div>
+      <div class="tile-grid-3">
+        <div class="square-tile lang-tile active" onclick="setLang('PL',this)">PL</div>
+        <div class="square-tile lang-tile" onclick="setLang('EN',this)">EN</div>
+        <div class="square-tile lang-tile" onclick="setLang('DE',this)">DE</div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="app-grid">
+    <div class="brand-corner"><span class="brand-badge"><i class="bi bi-layers"></i></span> Organizer PRO</div>
+    <header class="topbar">
+      <button class="circle-btn" title="Motyw jasny / ciemny" onclick="quickToggleLightDark()"><i id="bulb-icon" class="bi bi-lightbulb"></i></button>
+      <button class="circle-btn" title="Wygląd strony" onclick="openAppearanceDrawer(event)"><i class="bi bi-palette"></i></button>
+      <button id="user-avatar-initials" class="avatar-circle" title="Profil" onclick="toggleUserDropdown(event)">JK</button>
+    </header>
+    <aside class="sidebar">
+      <div id="nav-dashboard" class="nav-item active" onclick="switchView('dashboard', this)"><i class="bi bi-grid-1x2"></i> Dashboard</div>
+      <div id="nav-wydatki" class="nav-item" onclick="switchView('wydatki', this)"><i class="bi bi-wallet2"></i> Wydatki</div>
+      <div id="nav-zestawienie" class="nav-item" onclick="switchView('zestawienie', this)"><i class="bi bi-file-text"></i> Zestawienie</div>
+      <div id="nav-delegacje" class="nav-item" onclick="switchView('delegacje', this)"><i class="bi bi-airplane"></i> Delegacje</div>
+      <div class="nav-section-label" onclick="toggleStatsMenu()">
+        <span>Statystyki</span>
+        <i class="bi bi-chevron-down" id="stats-menu-chev" style="font-size:10px; transition:0.2s;"></i>
+      </div>
+      <div id="stats-submenu" class="nav-submenu" style="display:flex;">
+        <div id="subnav-finanse" class="nav-subitem" onclick="switchView('statystyki-finanse', this)"><i class="bi bi-graph-up-arrow"></i> Finanse</div>
+        <div id="subnav-delegacje" class="nav-subitem" onclick="switchView('statystyki-delegacje', this)"><i class="bi bi-pie-chart"></i> Delegacje</div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <section id="view-dashboard" class="view-sec">
+        <div class="kpi-grid">
+          <div class="glass-card kpi-card" onclick="openSaldoCategory('osobiste')">
+            <div class="kpi-top"><div class="kpi-title">Konta osobiste</div><div id="kpi-osobiste" class="kpi-amount">0,00 PLN</div></div>
+            <div class="kpi-mid"><span id="kpi-osobiste-trend" class="trend-flat">0,00 PLN stabilnie</span></div>
+            <svg class="sparkline" viewBox="0 0 120 40" preserveAspectRatio="none"><polygon id="spark-area-osobiste" fill="#f59e0b" fill-opacity="0.16" points="0,40 0,20 120,20 120,40"/><polyline id="spark-line-osobiste" fill="none" stroke="#f59e0b" stroke-width="2" points="0,20 120,20"/></svg>
+          </div>
+          <div class="glass-card kpi-card" onclick="openSaldoCategory('firmowe')">
+            <div class="kpi-top"><div class="kpi-title">Konta firmowe</div><div id="kpi-firmowe" class="kpi-amount">0,00 PLN</div></div>
+            <div class="kpi-mid"><span id="kpi-firmowe-trend" class="trend-flat">0,00 PLN stabilnie</span></div>
+            <svg class="sparkline" viewBox="0 0 120 40" preserveAspectRatio="none"><polygon id="spark-area-firmowe" fill="#f59e0b" fill-opacity="0.16" points="0,40 0,20 120,20 120,40"/><polyline id="spark-line-firmowe" fill="none" stroke="#f59e0b" stroke-width="2" points="0,20 120,20"/></svg>
+          </div>
+          <div class="glass-card kpi-card" onclick="openSaldoCategory('oszczednosciowe')">
+            <div class="kpi-top"><div class="kpi-title">Konta oszczędnościowe</div><div id="kpi-oszczednosciowe" class="kpi-amount">0,00 PLN</div></div>
+            <div class="kpi-mid"><span id="kpi-oszczednosciowe-trend" class="trend-flat">0,00 PLN stabilnie</span></div>
+            <svg class="sparkline" viewBox="0 0 120 40" preserveAspectRatio="none"><polygon id="spark-area-oszczednosciowe" fill="#f59e0b" fill-opacity="0.16" points="0,40 0,20 120,20 120,40"/><polyline id="spark-line-oszczednosciowe" fill="none" stroke="#f59e0b" stroke-width="2" points="0,20 120,20"/></svg>
+          </div>
+          <div class="glass-card kpi-card" onclick="openSaldoCategory('maklerskie')">
+            <div class="kpi-top"><div class="kpi-title">Konta maklerskie</div><div id="kpi-maklerskie" class="kpi-amount">0,00 PLN</div></div>
+            <div class="kpi-mid"><span id="kpi-maklerskie-trend" class="trend-flat">0,00 PLN stabilnie</span></div>
+            <svg class="sparkline" viewBox="0 0 120 40" preserveAspectRatio="none"><polygon id="spark-area-maklerskie" fill="#f59e0b" fill-opacity="0.16" points="0,40 0,20 120,20 120,40"/><polyline id="spark-line-maklerskie" fill="none" stroke="#f59e0b" stroke-width="2" points="0,20 120,20"/></svg>
+          </div>
+        </div>
+        <div class="kpi-grid">
+          <div class="glass-card hover-card">
+            <div class="card-header-line">
+              <span class="kpi-title">Aktualna lokalizacja (wg delegacji)</span>
+              <button class="circle-btn" title="Przejdź do delegacji" onclick="switchView('delegacje', null)">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform: rotate(45deg);"><path d="M9 12h-3.586a1 1 0 0 1 -.707 -1.707l6.586 -6.586a1 1 0 0 1 1.414 0l6.586 6.586a1 1 0 0 1 -.707 1.707h-3.586v3h-6v-3z"/><path d="M9 21h6"/><path d="M9 18h6"/></svg>
+              </button>
+            </div>
+            <div id="dash-cur-country" style="font-size:20px; font-weight:800; color:var(--text-main);">Polska</div>
+            <div id="dash-cur-sub" style="font-size:12px; color:var(--text-muted); margin-top:3px;">Brak aktywnej delegacji na dzień dzisiejszy</div>
+            <div class="mt-2"><span id="dash-cur-badge" class="badge bg-secondary">PL — Baza krajowa</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-wydatki" class="view-sec" style="display:none;">
+        <div id="unpaid-card" class="glass-card unpaid-glow d-none" style="max-height:335px; flex-shrink:0;">
+          <div class="card-header-line">
+            <h6 class="fw-bold mb-0 text-warning">DO ZAPŁATY</h6>
+            <button class="btn btn-outline-warning btn-sm" onclick="forceAddMonthlyTaxes()">Generuj ZUS / VAT / PIT-5L</button>
+          </div>
+          <div class="card-scroll table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0 text-nowrap">
+              <thead class="table-dark"><tr><th>Lp</th><th>OKRES</th><th>TERMIN</th><th>RODZAJ</th><th>NAZWA</th><th>NUMER</th><th>KRAJ</th><th class="text-end">KWOTA</th><th>WAL</th><th>@</th><th>DATA ZAPŁATY</th><th class="text-end">KWOTA PL [A]</th><th class="text-end">PROWIZJA [B]</th><th class="text-end">SUMA [A+B]</th><th>SEG</th><th>Akcje</th></tr></thead>
+              <tbody id="unpaid-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="glass-card flex-fill">
+          <div class="card-header-line flex-wrap gap-2">
+            <h6 class="fw-bold mb-0">HISTORIA OPERACJI</h6>
+            <div class="d-flex gap-2 align-items-center">
+              <input type="month" id="filter-okres" class="form-control form-control-sm" style="width:140px;" onchange="renderTables()">
+              <input type="text" id="filter-search" class="form-control form-control-sm" style="width:180px;" placeholder="Szukaj..." oninput="renderTables()">
+              <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#expenseModal" onclick="resetExpenseForm()">+ Dodaj wpis</button>
+            </div>
+          </div>
+          <div class="card-scroll table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0 text-nowrap">
+              <thead class="table-dark"><tr><th>Lp</th><th>OKRES</th><th>TERMIN</th><th>RODZAJ</th><th>NAZWA</th><th>NUMER</th><th>KRAJ</th><th class="text-end">KWOTA</th><th>WAL</th><th>@</th><th>DATA ZAPŁATY</th><th class="text-end">KWOTA PL [A]</th><th class="text-end">PROWIZJA [B]</th><th class="text-end">SUMA [A+B]</th><th class="text-end">SALDO</th><th>SEG</th><th>Akcje</th></tr></thead>
+              <tbody id="paid-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-zestawienie" class="view-sec" style="display:none;">
+        <div id="pdf-accordion-list" class="card-scroll"></div>
+      </section>
+
+      <section id="view-delegacje" class="view-sec" style="display:none;">
+        <div class="card-scroll">
+          <div id="del-accordion-container"></div>
+          <div class="d-flex justify-content-center mb-2">
+            <button type="button" id="btn-new-delegation-top" class="btn btn-primary fw-bold fs-5" style="width:25%; min-width:220px; height:50px; margin-top:50px;" title="Dodaj nową delegację" onclick="openNewDelModal()">
+              <i class="bi bi-plus-lg"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-statystyki-finanse" class="view-sec" style="display:none;">
+        <div class="glass-card hover-card flex-shrink-0">
+          <div class="card-header-line">
+            <h6 class="fw-bold mb-0">Przychody i koszty w ujęciu rocznym</h6>
+            <select id="stats-year" class="form-select form-select-sm" style="width:105px;" onchange="renderStatistics()"></select>
+          </div>
+          <div style="position:relative; width:100%;" onmouseleave="hideFinanceChartPoint()">
+            <div id="finance-chart-tooltip" class="chart-tooltip-box"></div>
+            <svg id="smooth-area-svg" viewBox="0 0 1100 160" preserveAspectRatio="none" style="width:100%; height:170px; display:block;"></svg>
+          </div>
+        </div>
+        <div class="glass-card hover-card flex-fill">
+          <div class="card-header-line">
+            <h6 class="fw-bold mb-0">Zestawienie miesięczne</h6>
+            <button class="circle-btn" title="Przejdź do historii operacji" onclick="switchView('wydatki', null)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform: rotate(45deg);"><path d="M9 12h-3.586a1 1 0 0 1 -.707 -1.707l6.586 -6.586a1 1 0 0 1 1.414 0l6.586 6.586a1 1 0 0 1 -.707 1.707h-3.586v3h-6v-3z"/><path d="M9 21h6"/><path d="M9 18h6"/></svg>
+            </button>
+          </div>
+          <div class="card-scroll table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0">
+              <thead class="table-dark"><tr><th>Miesiąc</th><th class="text-end">Przychody</th><th class="text-end">Wydatki razem</th><th class="text-end">Bilans</th><th class="text-center">Operacje</th></tr></thead>
+              <tbody id="stats-table-body"></tbody>
+              <tfoot id="stats-table-foot" class="fw-bold"></tfoot>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-statystyki-delegacje" class="view-sec" style="display:none; overflow-x:hidden;">
+        <div class="card-scroll d-flex flex-column gap-3">
+          <div class="row g-3 flex-shrink-0">
+            <div class="col-lg-4 col-md-6">
+              <div class="glass-card h-100">
+                <div class="card-header-line">
+                  <h6 class="fw-bold mb-0">Udział krajów (dni)</h6>
+                </div>
+                <div class="d-flex align-items-center justify-content-around flex-wrap gap-2">
+                  <div id="donut-visual" class="donut-visual"><div class="donut-hole"><strong id="donut-center-days" style="font-size:16px;">0</strong><small id="donut-center-sub" style="font-size:9.5px; color:var(--text-muted); text-align:center;">Łącznie dni</small></div></div>
+                  <div id="donut-legend" style="font-size:11.5px;"></div>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+              <div class="glass-card h-100">
+                <div class="card-header-line">
+                  <h6 id="year-breakdown-title" class="fw-bold mb-0">Struktura roku (2026)</h6>
+                </div>
+                <div class="d-flex align-items-center justify-content-around flex-wrap gap-2">
+                  <div id="year-donut-visual" class="donut-visual"><div class="donut-hole"><strong id="year-donut-center" style="font-size:16px;">365</strong><small id="year-donut-sub" style="font-size:9.5px; color:var(--text-muted); text-align:center;">Dni w roku</small></div></div>
+                  <div id="year-donut-legend" style="font-size:11.5px;"></div>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+              <div class="glass-card h-100">
+                <div class="card-header-line">
+                  <h6 class="fw-bold mb-0">Udział kontynentów (%)</h6>
+                </div>
+                <div class="d-flex align-items-center justify-content-around flex-wrap gap-2">
+                  <div id="continent-donut-visual" class="donut-visual"><div class="donut-hole"><strong id="continent-donut-center" style="font-size:16px;">0</strong><small id="continent-donut-sub" style="font-size:9.5px; color:var(--text-muted); text-align:center;">Kontynenty (dni)</small></div></div>
+                  <div id="continent-donut-legend" style="font-size:11.5px;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-3 flex-shrink-0">
+            <div class="col-lg-4 col-md-6">
+              <div class="glass-card h-100">
+                <div class="card-header-line">
+                  <h6 class="fw-bold mb-0">Sumy diet w PLN wg krajów</h6>
+                </div>
+                <div class="d-flex align-items-center justify-content-around flex-wrap gap-2">
+                  <div id="diet-pln-donut" class="donut-visual"><div class="donut-hole"><strong id="diet-pln-center" style="font-size:13px;">0,00 PLN</strong><small id="diet-pln-sub" style="font-size:9.5px; color:var(--text-muted); text-align:center;">Suma diet</small></div></div>
+                  <div id="diet-pln-legend" style="font-size:11.5px;"></div>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+              <div class="glass-card h-100">
+                <div class="card-header-line">
+                  <h6 class="fw-bold mb-0">Wartość diet wg delegacji (PLN)</h6>
+                </div>
+                <div class="d-flex align-items-center justify-content-around flex-wrap gap-2">
+                  <div id="diet-share-donut" class="donut-visual"><div class="donut-hole"><strong id="diet-share-center" style="font-size:13px;">0,00 PLN</strong><small id="diet-share-sub" style="font-size:9.5px; color:var(--text-muted); text-align:center;">Udział delegacji</small></div></div>
+                  <div id="diet-share-legend" style="font-size:11.5px;"></div>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+              <div class="glass-card h-100">
+                <div class="card-header-line">
+                  <h6 class="fw-bold mb-0">Czas trwania delegacji (dni)</h6>
+                </div>
+                <div class="d-flex align-items-center justify-content-around flex-wrap gap-2">
+                  <div id="del-days-donut" class="donut-visual"><div class="donut-hole"><strong id="del-days-center" style="font-size:16px;">0</strong><small id="del-days-sub" style="font-size:9.5px; color:var(--text-muted); text-align:center;">Czas delegacji</small></div></div>
+                  <div id="del-days-legend" style="font-size:11.5px;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card flex-shrink-0">
+            <div class="card-header-line">
+              <h6 class="fw-bold mb-0">Limiter pobytu w krajach</h6>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-sm table-hover align-middle mb-0">
+                <thead class="table-dark"><tr><th>Kraj</th><th class="text-end">Limit roczny</th><th class="text-end">Wykorzystano</th><th class="text-end">Pozostało do limitu</th><th class="text-end">% Limitu</th></tr></thead>
+                <tbody id="stats-limiter-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-ustawienia" class="view-sec" style="display:none;">
+        <div class="card-scroll d-flex flex-column gap-3">
+          <div class="glass-card">
+            <div class="card-header-line"><h6 class="fw-bold mb-0">Baza danych JSON & Eksport CSV</h6></div>
+            <div class="d-flex flex-wrap gap-2">
+              <button class="btn btn-primary btn-sm" onclick="exportJSON()">Zapisz JSON</button>
+              <label class="btn btn-outline-primary btn-sm mb-0">Wczytaj JSON<input type="file" accept=".json" hidden onchange="importJSON(event)"></label>
+              <button class="btn btn-success btn-sm" onclick="exportExpensesCSV()">Zapisz CSV</button>
+              <label class="btn btn-outline-success btn-sm mb-0">Wczytaj CSV<input type="file" accept=".csv" hidden onchange="importExpensesCSV(event)"></label>
+            </div>
+          </div>
+          <div class="glass-card">
+            <div class="card-header-line"><h6 class="fw-bold mb-0">Szablony nazw generowanych plików</h6></div>
+            <form class="row g-2 align-items-end" onsubmit="saveFileSettings(event)">
+              <div class="col-md-3"><label class="form-label small mb-1">Baza (.json)</label><input type="text" id="set-json-name" class="form-control form-control-sm"></div>
+              <div class="col-md-3"><label class="form-label small mb-1">Eksport (.csv)</label><input type="text" id="set-csv-name" class="form-control form-control-sm"></div>
+              <div class="col-md-5"><label class="form-label small mb-1">Wydruk PDF (SEG)</label><input type="text" id="set-pdf-name" class="form-control form-control-sm"></div>
+              <div class="col-md-1"><button type="submit" class="btn btn-primary btn-sm w-100" title="Zapisz"><i class="bi bi-floppy"></i></button></div>
+            </form>
+          </div>
+          <div class="glass-card">
+            <div class="card-header-line"><h6 class="fw-bold mb-0">Tabela stawek diet zagranicznych</h6></div>
+            <div class="table-responsive" style="max-height:240px;">
+              <table class="table table-sm table-hover align-middle mb-0">
+                <thead class="table-dark"><tr><th>Kraj</th><th>Waluta diety</th><th class="text-end">Stawka diety</th><th>Zapisz</th></tr></thead>
+                <tbody id="diets-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="glass-card">
+            <div class="card-header-line">
+              <h6 class="fw-bold mb-0">Szablony kosztów stałych (generowane 1. dnia miesiąca)</h6>
+              <button class="btn btn-outline-primary btn-sm" onclick="generateFixedCostsForMonth(new Date().toISOString().slice(0,7), true)">Generuj teraz</button>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-sm table-hover align-middle mb-0">
+                <thead class="table-dark"><tr><th>Dzień m-ca</th><th>Rodzaj</th><th>Nazwa</th><th>Kraj</th><th class="text-end">Kwota</th><th>Waluta</th><th>@</th><th>SEG</th><th>Akcje</th></tr></thead>
+                <tbody id="fixed-costs-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-profil" class="view-sec" style="display:none;">
+        <div class="glass-card" style="max-width:540px;">
+          <div class="card-header-line"><h6 class="fw-bold mb-0">Ustawienia profilu użytkownika</h6></div>
+          <form class="d-flex flex-column gap-3" onsubmit="saveUserProfile(event)">
+            <div><label class="form-label small mb-1">Imię i nazwisko</label><input type="text" id="prof-name" class="form-control form-control-sm" required></div>
+            <div><label class="form-label small mb-1">Adres e-mail</label><input type="email" id="prof-email" class="form-control form-control-sm" required></div>
+            <div><button type="submit" class="btn btn-primary btn-sm" title="Zapisz"><i class="bi bi-floppy"></i></button></div>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal fade" id="expenseModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header"><h5 class="modal-title fw-bold" id="form-title">Dodaj nowy wpis</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <form id="expense-form" onsubmit="saveExpenseForm(event)">
+          <div class="modal-body">
+            <input type="hidden" id="ex-edit-id">
+            <div class="row g-3">
+              <div class="col-md-4"><label class="form-label small fw-bold">Okres</label><input type="month" id="ex-okres" class="form-control form-control-sm" required></div>
+              <div class="col-md-4"><label class="form-label small fw-bold">Termin</label><input type="date" id="ex-termin" class="form-control form-control-sm" required></div>
+              <div class="col-md-4"><label class="form-label small fw-bold">Rodzaj</label><select id="ex-rodzaj" class="form-select form-select-sm" onchange="handleTypeChange()"><option value="FV - KOSZT">FV - KOSZT</option><option value="FV - PRZYCHÓD">FV - PRZYCHÓD</option><option value="INNE - WŁASNE">INNE - WŁASNE</option><option value="PODATEK / ZUS">PODATEK / ZUS</option></select></div>
+              <div class="col-md-3"><label class="form-label small fw-bold">Data zapłaty</label><input type="date" id="ex-data-zaplaty" class="form-control form-control-sm"></div>
+              <div class="col-md-5"><label class="form-label small fw-bold">Wystawca</label><input type="text" id="ex-nazwa" list="vendors-datalist" class="form-control form-control-sm" required><datalist id="vendors-datalist"></datalist></div>
+              <div class="col-md-4"><label class="form-label small fw-bold">Numer</label><input type="text" id="ex-numer" class="form-control form-control-sm"></div>
+              <div class="col-md-3"><label class="form-label small fw-bold">Kraj</label><select id="ex-kraj" class="form-select form-select-sm country-select" onchange="handleCountryChange()"></select></div>
+              <div class="col-md-2"><label class="form-label small fw-bold">Kwota</label><input type="text" id="ex-kwota" class="form-control form-control-sm text-end" value="0,00" onfocus="clearZeroOnFocus(this)" onblur="formatBlurAmount(this)" oninput="formatInputThousands(this); handleAmountInput()" required></div>
+              <div class="col-md-1"><label class="form-label small fw-bold">Waluta</label><input type="text" id="ex-wal" class="form-control form-control-sm text-center fw-bold" value="PLN" readonly></div>
+              <div class="col-md-2"><label class="form-label small fw-bold">Kwota PL [A]</label><input type="text" id="ex-kwota-pln" class="form-control form-control-sm text-end" value="0,00" onfocus="clearZeroOnFocus(this)" onblur="formatBlurAmount(this)" oninput="formatInputThousands(this); calcTotalRow()" disabled></div>
+              <div class="col-md-2"><label class="form-label small fw-bold">Prowizja [B]</label><input type="text" id="ex-prowizja" class="form-control form-control-sm text-end" value="0,00" onfocus="clearZeroOnFocus(this)" onblur="formatBlurAmount(this)" oninput="formatInputThousands(this); calcTotalRow()" disabled></div>
+              <div class="col-md-2"><label class="form-label small fw-bold">Suma [A+B]</label><input type="text" id="ex-suma" class="form-control form-control-sm text-end fw-bold" value="0,00" readonly></div>
+              <div class="col-md-3"><label class="form-label small fw-bold">@</label><select id="ex-ksiegowosc" class="form-select form-select-sm"><option value="NIE">NIE</option><option value="TAK">TAK</option><option value="ND">ND</option></select></div>
+              <div class="col-md-3"><label class="form-label small fw-bold">SEG</label><select id="ex-seg" class="form-select form-select-sm"><option value="NIE">Nie</option><option value="TAK">Tak</option></select></div>
+              <div class="col-md-6 d-flex align-items-end"><div class="form-check form-switch"><input class="form-check-input switch-lg" type="checkbox" id="ex-fixed"><label class="form-check-label fw-bold ms-2 mt-1" for="ex-fixed">Stały</label></div></div>
+            </div>
+          </div>
+          <div class="modal-footer"><button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Anuluj</button><button type="submit" class="btn btn-primary btn-sm" id="btn-submit-form" title="Zapisz"><i class="bi bi-floppy"></i></button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="saldoModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header"><h5 class="modal-title fw-bold">Konta bankowe</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+          <div class="p-3 rounded mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2" style="background: rgba(128,128,128,0.12);">
+            <div><small>Suma kont początkowych:</small> <strong id="modal-piggy-init">0,00 PLN</strong></div>
+            <div><small>Bilans operacji:</small> <strong id="modal-ops-diff">0,00 PLN</strong></div>
+            <div class="fs-5 fw-bold text-primary">SALDO KOŃCOWE: <span id="modal-final-saldo">0,00 PLN</span></div>
+          </div>
+          <div id="saldo-verify-box" class="p-3 rounded mb-3 d-none" style="background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.45);">
+            <form onsubmit="confirmSaldoCheck(event)">
+              <div class="fw-bold text-info mb-2">Wymagana okresowa aktualizacja stanu kont (co 14 dni lub 1. dnia miesiąca):</div>
+              <div id="saldo-verify-rows" class="mb-2"></div>
+              <div class="text-end"><button type="submit" class="btn btn-success btn-sm" title="Potwierdź i zapisz stany kont"><i class="bi bi-floppy"></i></button></div>
+            </form>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <small>Ostatnia weryfikacja: <strong id="last-saldo-check">brak</strong></small>
+          </div>
+          <form class="row g-2 mb-3" onsubmit="addPiggyAccount(event)">
+            <div class="col-md-2"><select id="pg-category" class="form-select form-select-sm"><option value="osobiste">Konto osobiste</option><option value="firmowe">Konto firmowe</option><option value="oszczednosciowe">Konto oszczędnościowe</option><option value="maklerskie">Konto maklerskie</option></select></div>
+            <div class="col-md-3"><input type="text" id="pg-name" class="form-control form-control-sm" placeholder="Nazwa konta" required></div>
+            <div class="col-md-4"><input type="text" id="pg-iban" class="form-control form-control-sm font-monospace" placeholder="PL00 0000 0000 0000 0000 0000 0000" oninput="formatIbanInput(this)"></div>
+            <div class="col-md-2"><input type="text" id="pg-balance" class="form-control form-control-sm text-end" value="0,00" onfocus="clearZeroOnFocus(this)" onblur="formatBlurAmount(this)" oninput="formatInputThousands(this)" required></div>
+            <div class="col-md-1"><button type="submit" class="btn btn-primary btn-sm w-100">+</button></div>
+          </form>
+          <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0 text-nowrap"><thead><tr><th>Kategoria</th><th>Nazwa konta</th><th style="min-width:265px;">Numer IBAN</th><th class="text-end">Stan początkowy</th><th>Akcja</th></tr></thead><tbody id="piggy-modal-body"></tbody></table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="delFormModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header"><h5 class="modal-title fw-bold" id="del-modal-title">Dodaj nową delegację</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <form onsubmit="saveDelNumber(event)">
+          <div class="modal-body">
+            <input type="hidden" id="del-edit-id">
+            <div class="row g-3">
+              <div class="col-12"><label class="form-label small fw-bold">Nazwisko</label><input type="text" id="del-nazwisko" class="form-control form-control-sm" required></div>
+              <div class="col-md-6"><label class="form-label small fw-bold">Data delegacji</label><input type="date" id="del-start" class="form-control form-control-sm" onchange="suggestDelCode()" required></div>
+              <div class="col-md-6"><label class="form-label small fw-bold">Numer DEL</label><input type="text" id="del-code" class="form-control form-control-sm" required></div>
+            </div>
+          </div>
+          <div class="modal-footer"><button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Anuluj</button><button type="submit" class="btn btn-primary btn-sm" title="Zapisz delegację"><i class="bi bi-floppy"></i></button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="addSegmentModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header"><h5 class="modal-title fw-bold" id="seg-modal-header-title">Dodaj etap dla delegacji</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <form onsubmit="addDelegationSegment(event)">
+          <div class="modal-body">
+            <input type="hidden" id="his-edit-id">
+            <input type="hidden" id="his-del">
+            <div class="row g-3">
+              <div class="col-12"><label class="form-label small fw-bold">KRAJ (Start & Koniec)</label><select id="his-kraj" class="form-select form-select-sm country-select" onchange="autoFillDietRate()"></select></div>
+              <div class="col-6"><label class="form-label small fw-bold">DATA_START</label><input type="date" id="his-data-start" class="form-control form-control-sm" required></div>
+              <div class="col-6"><label class="form-label small fw-bold">GODZ_START</label><input type="time" id="his-godz-start" class="form-control form-control-sm" required></div>
+              <div class="col-6"><label class="form-label small fw-bold">DATA_KONIEC</label><input type="date" id="his-data-koniec" class="form-control form-control-sm" required></div>
+              <div class="col-6"><label class="form-label small fw-bold">GODZ_KONIEC</label><input type="time" id="his-godz-koniec" class="form-control form-control-sm" required></div>
+              <div class="col-8"><label class="form-label small fw-bold">DIETA</label><input type="text" id="his-dieta" class="form-control form-control-sm text-end" value="0,00" onfocus="clearZeroOnFocus(this)" onblur="formatBlurAmount(this)" oninput="formatInputThousands(this)" required></div>
+              <div class="col-4"><label class="form-label small fw-bold">WALUTA</label><input type="text" id="his-wal" class="form-control form-control-sm text-center fw-bold" value="PLN" readonly></div>
+            </div>
+          </div>
+          <div class="modal-footer"><button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Anuluj</button><button type="submit" class="btn btn-primary btn-sm" title="Zapisz etap"><i class="bi bi-floppy"></i></button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="modal fade" id="confirmEndDelModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header"><h5 class="modal-title fw-bold">Zakończenie delegacji</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+          Wprowadzono powrót do kraju bazowego dla delegacji <strong id="confirm-end-del-code"></strong>. Czy chcesz zakończyć tę delegację?
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="handleConfirmEndDel(false)">NIE</button>
+          <button type="button" class="btn btn-primary btn-sm fw-bold" onclick="handleConfirmEndDel(true)">TAK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="exchangeRatesModal" tabindex="-1">
+    <div class="modal-dialog modal-wide-95 modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header"><h5 class="modal-title fw-bold" id="rates-modal-title">Kursy walut (13 dni roboczych po powrocie)</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <form onsubmit="saveExchangeRates(event)">
+          <div class="modal-body">
+            <input type="hidden" id="rates-del-id">
+            <div id="rates-modal-body"></div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">ANULUJ</button>
+            <button type="submit" class="btn btn-primary btn-sm fw-bold">ZAPISZ</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="confirmSettleDelModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header"><h5 class="modal-title fw-bold">Rozliczenie delegacji</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+          Wszystkie kursy walut dla delegacji <strong id="confirm-settle-del-code"></strong> zostały uzupełnione. Czy chcesz teraz rozliczyć tę delegację?
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="handleConfirmSettleDel(false)">ANULUJ</button>
+          <button type="button" class="btn btn-primary btn-sm fw-bold" onclick="handleConfirmSettleDel(true)">ROZLICZ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal fade" id="summaryModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header no-print"><h5 class="modal-title fw-bold" id="summary-modal-title">Podsumowanie finansowe delegacji</h5><button type="button" class="btn-close" onclick="closeSummaryModal()"></button></div>
+          <input type="hidden" id="summary-del-id">
+          <input type="hidden" id="summary-mark-settled">
+        <div class="modal-body" id="summary-print-area"></div>
+        <div class="modal-footer no-print">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="closeSummaryModal()">Zamknij</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">Drukuj / PDF</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="bootstrap.bundle.min.js"></script>
+  <script src="icons.js"></script>
+  <script src="db.js"></script>
+  <script src="alerts.js"></script>
+  <script src="expenses.js"></script>
+  <script src="delegations.js"></script>
+  <script src="charts.js"></script>
+  <script>
+    function openSaldoCategory(cat) {
+      if (document.getElementById('pg-category')) document.getElementById('pg-category').value = cat;
+      renderSaldoModal();
+      new bootstrap.Modal(document.getElementById('saldoModal')).show();
+    }
+  </script>
+</body>
+</html>
